@@ -15,7 +15,7 @@ delete-the-idea controls) govern *estimation* and caught none of them.
 
 ---
 
-## 0. Coverage and the judge, before anything else (added 2026-12)
+## 0. Coverage and the judge, before anything else
 
 **Test A: coverage.** List the classes of answers the task defines and, for each, whether your system class can
 output the right answer at all. Sum the reachable shares: that is your ceiling. Estimate the shares with
@@ -30,11 +30,10 @@ fewer than two items does not predict the hidden set: do not decide arms on it.
 
 **Cost.** A day for A and C, a week for B.
 
-**What it prevented, and didn't.** A campaign built a lookup pipeline for six weeks where half of the hidden answers
-were in no lookup source (the host's data page said so), judged it on populations that always held the answer among
-the candidates, and took 36 of 76 decisions on public differences under one item, which agreed with the hidden sign
-16 times of 30. It finished in the bottom third of its field. The winner ran all three tests in the first week and
-came from the middle of the public board.
+**What it prevented, and didn't.** A campaign spent most of its time on a lookup pipeline while a large share of
+the hidden answers lay outside every lookup source (the task statement said so), judged it on populations that
+always held the answer among the candidates, and took about half of its decisions on public differences under one
+item, which agreed with the hidden sign 16 times of 30. The winner ran all three tests in the first week.
 
 ---
 
@@ -43,7 +42,7 @@ came from the middle of the public board.
 **Test.** Submit / evaluate the *identical* artifact twice and record the spread. That spread is your
 resolution limit; any difference smaller than it is a coin flip.
 
-**Second half of the test (added 2026-12).** Identical artifacts repeating exactly says nothing about the
+**Second half of the test.** Identical artifacts repeating exactly says nothing about the
 thing you are about to change. Measure the scatter of *that*: retrain the same recipe with three seeds, or redraw
 the population, and read the spread on the instrument. A campaign found its board deterministic for identical
 code, read differences between retrained models as verdicts for two weeks, and then measured a seed band more than

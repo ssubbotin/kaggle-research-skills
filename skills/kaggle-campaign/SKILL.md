@@ -8,10 +8,10 @@ description: Use when running a Kaggle (or similar) modelling competition end to
 Derived from three full campaign postmortems and from the write-ups of winning teams; the campaign evidence itself
 is not part of this repository. The first campaign finished in the top few percent of its field, with offline scores
 that transferred to the private board as well as anyone's and a model class short of the winner's: **its
-verification apparatus was first class and its build throughput was not.** The third finished in the bottom third
-of its field after six weeks of careful refinement on a small public board: **it never asked whether its system
-class could answer the hidden test at all.** Everything below exists to keep building, judging and framing in the
-right proportion. Nothing here depends on the domain.
+verification apparatus was first class and its build throughput was not.** The third spent most of its time
+refining on a small public board: **it never asked whether its system class could answer the hidden test at
+all.** Everything below exists to keep building, judging and framing in the right proportion. Nothing here
+depends on the domain.
 
 ## The one law
 
@@ -27,13 +27,12 @@ everything else lands mid-field.
 > **Before the strongest model: can your system class produce the right answer for every class of the hidden
 > target, and does your judge contain those classes?**
 
-One campaign built a lookup pipeline for a test in which half of the answers were absent from every lookup source,
-judged it on populations that always held the answer among the candidates, and decided on a public board of little
-more than a hundred items. The winner came from the middle of the public board with a generative stage, several
-independent evidence engines and a local bench they trusted over the board; the most-forked public notebook lost a
-third of its score on the hidden set. Three rules follow and they come before Phase 0:
+One campaign built a lookup pipeline for a test in which a large share of the answers lay outside every lookup
+source, and judged it on populations that always held the answer among the candidates. The winner built a
+generative stage, several independent evidence engines and a local bench trusted over the board. Three rules
+follow and they come before Phase 0:
 
-1. **Coverage census (day 1).** List the classes of answers the host defines (read the data page and rules for
+1. **Coverage census (day 1).** List the classes of answers the host defines (read the task statement and rules for
    them) and, for each, whether our system class can output the right answer at all. A class we cannot reach is a
    hard ceiling, and any class above about 10 % that we cannot reach is the first build, ahead of every refinement
    of what we can reach. Estimate the class mix in week 1 with weight-free board probes (one stage alone, one source
@@ -87,8 +86,8 @@ Three rules read off this table:
   above the best known frame.
 - **The frontier is a capability, measured on a clean judge.** Enter public-board numbers of shared
   notebook stacks with an overfitting flag (how many submissions and small accepted steps stand behind
-  them). In one campaign the public "frontier" lost about a third of its score on the hidden set, and
-  five weeks went into climbing it. What the gauge must list beside each number is the capability it
+  them). In one campaign public notebooks fitted to the board lost a large part of their score on the hidden
+  set, and weeks went into climbing them. What the gauge must list beside each number is the capability it
   stands for (generates unseen answers, number of independent evidence families, data scale, how it
   was validated).
 
@@ -143,10 +142,9 @@ P(regression | resampled board draw), and final picks made on CV alone. Assume t
 a small draw and read nothing from it below its own resolution. When public and CV disagree,
 investigate once, then trust CV.
 
-**The second pick is chosen for disagreement.** Two near-identical picks waste one: in one competition every
-published team that kept two close variants, ours included, lost between three and seven percent of its realised
-private score to a run it had set aside. Pick one by the bench, and one that differs in mechanism or in what the
-bench says is uncertain.
+**The second pick is chosen for disagreement.** Two near-identical picks waste one: teams that kept two close
+variants lost several percent of realised score to a run they had set aside. Pick one by the bench, and one that
+differs in mechanism or in what the bench says is uncertain.
 
 ## Budget rules
 
@@ -158,8 +156,8 @@ bench says is uncertain.
   (An earlier wording said "without a board submission"; on a small board that rule produced
   dozens of reads and decisions on noise.)
 - **The GPU has a queue from day one.** An idle GPU during a campaign is a defect to report the same
-  day. In one campaign the queue started on the second-to-last day; the runner-up had trained on tens
-  of millions of simulated examples by then.
+  day. In one campaign the queue started on the second-to-last day; the leading teams had trained at
+  large scale on synthetic data by then.
 - **Iterate in big steps.** Test an idea at its best, not at its cheapest shadow, and ask of every
   stage: could the final answer still be right after it? Stages that cap the answer (a filter, a tier,
   a gate, a shortlist) are audited for what they make unreachable before anything is tuned.
@@ -231,7 +229,7 @@ repository.
 **About process**
 15. Numbers, not narratives: one line per finished experiment; agents answer questions from code and data.
 16. When the user questions a rule with a plain observation, re-derive the rule before defending it.
-17. A leader may come from the middle of the public board. Fear of the public gap pushes toward whatever is fitted
+17. A leader may come from far down the public board. Fear of the public gap pushes toward whatever is fitted
     to it; winners have given up their best public score on principle and been right.
 
 ## Standing questions at every weekly review

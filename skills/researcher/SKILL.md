@@ -11,14 +11,14 @@ contradictions, its hidden assumptions, its unused resources. This skill is TRIZ
 translated to research work, extended with the recurring heuristics of major scientific inventions:
 assumption excavation, symmetry arguments, representation change, analogy transplant.
 
-## The method (current; consolidated 2026-12)
+## The method (current)
 
 This section is the working procedure for a research campaign with a measurable target (a competition, a benchmark,
 an internal metric). It replaces a stack of dated amendments; the dated amendments behind these rules are not part
 of this repository. The lessons behind every rule are in `LEDGER.md`. Three campaigns stand behind it. In the last one
-a pipeline was refined for six weeks on a small public leaderboard and finished in the bottom third of its field,
-while the winner came from the middle of the public board with a system built in big steps and judged on a local
-bench. The rules below are what would have changed that outcome.
+a pipeline was refined for most of the campaign on a small public leaderboard and finished well below the middle
+of its field, while the winner used a system built in big steps and judged on a local bench. The rules
+below are what would have changed that outcome.
 
 ### Preconditions: do these before any council, and in this order
 
@@ -99,8 +99,9 @@ Workflow({ scriptPath: "<this skill's directory>/research-council-v12.js",
   capability to build next.
 
 For a first contact with a problem that has no record yet, `invention-council-workflow.js` (the TRIZ council
-described at the end of this file) is the tool; `AUTORESEARCH.md` describes the experiment loop for work that has a
-fixed, trusted scorer.
+described at the end of this file) is the tool. `AUTORESEARCH.md` describes the experiment loop for work that has a
+fixed, trusted scorer, and `research-loop-workflow.js` runs that loop (propose, measure, gate in code); its header
+documents its arguments, and its default constants must be checked against the task before use.
 
 ### The host's part
 
@@ -424,7 +425,7 @@ has realised on the deciding instrument. When it trips, the script runs a two-tr
 required (the frontier track) and every generator works under the beyond-the-frontier directive (the unknown
 track, which keeps at least half of the effort). Pass it on every call.
 
-**Workflow host.** Both workflow files are host-specific JavaScript for the Claude Code Workflow tool:
+**Workflow host.** The workflow files are host-specific JavaScript for the Claude Code Workflow tool:
 
 ```
 Workflow({ scriptPath: "~/.claude/skills/researcher/invention-council-workflow.js",

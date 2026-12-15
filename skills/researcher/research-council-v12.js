@@ -14,8 +14,8 @@ export const meta = {
 }
 
 // =====================================================================================================================
-// research-council-v12 (2026-12). v11 plus the lessons of a campaign that finished in the bottom third of its field while
-// the winner came from the middle of the public board. What v11 got wrong and v12 changes, in code:
+// research-council-v12. v11 plus the lessons of a campaign that finished well below the middle of its field. What
+// v11 got wrong and v12 changes, in code:
 //   A. COVERAGE: args.coverage lists the classes of answers the task defines, their share and whether the current
 //      system class can output the right answer at all. The run prints the ceiling, and while a class of 10 % or more
 //      is unreachable, candidates that open it are read first and refinements of reachable classes rank behind them.
@@ -32,8 +32,8 @@ export const meta = {
 //   G. THE BRIEF ends with the compute plan (what trains next, GPU hours); the scribe writes numbers only.
 // The v11 header follows (still valid where not contradicted above).
 //
-// research-council-v11 (2026-12). Why it exists: the audit of council runs 4-9 (one campaign, about 100 candidates,
-// 15 survivor / GO items, 1 held on the real instrument) and a survey of published auto-research loops. Changes against
+// research-council-v11. Why it exists: an audit of earlier council runs (about a hundred candidates, fifteen survivors,
+// one held on the real instrument) and a survey of published auto-research loops. Changes against
 // invention-council-workflow.js, each tied to a measured failure:
 //   1. A survivor is decided by CODE from declared fields (population, cost side observable, downstream stages not run,
 //      effect in the instrument's unit, family calibration), never by the engineer's own verdict word.
@@ -63,7 +63,8 @@ export const meta = {
 //                 leakageAudit: bool, placebo: { ran: bool, value, chance }, calibratedOnProbes: bool, command }
 //                 REQUIRED when instrument.kind is 'public-board' and instrument.nItems < 1000
 // instrument    { name, kind: 'bench'|'public-board'|'private-like', nItems, unit, privateUnit, repeatability, retrainSD,
-//                 hoursPerRead, readsLeft, deadline, validRulers: [string], invalidRulers: [string] }
+//                 boardUnit (one item on the public board, if the unit above is the bench's), hoursPerRead, readsLeft,
+//                 deadline, validRulers: [string], invalidRulers: [string] }
 //                 unit = smallest step of the metric on that instrument (one item)
 // families      [{ name, leverClass, status: 'open'|'suspended'|'closed', blindSpot, closedBy,
 //                 reads: [{ arm, predicted, offline, instrument, on: 'bench'|'private'|'board' }] }]   a read without
@@ -78,7 +79,8 @@ export const meta = {
 // knobs         generators 1..5 (3), enableTopK 0..4 (2), enableMinutes (60), confirm (true), maxDataAgents (2),
 //               resolveUnits (2: an effect must be expected to reach this many units to earn an instrument read),
 //               banTuning (true), ledgerPath, populationsPath, familiesPath, cheapModel
-// outcomes      (mode 'outcomes') [{ family, arm, offline, instrument, note }]
+// outcomes      (mode 'outcomes'; needs only today, families, outcomes and the optional paths)
+//               [{ family, arm, predicted, offline, instrument, on: 'bench'|'private'|'board', note }]
 // =====================================================================================================================
 
 let A = args
@@ -102,7 +104,7 @@ function dayNumber(s) {                       // days since a fixed epoch for 'Y
   return era * 146097 + doe
 }
 const TUNING_CLASSES = ['threshold', 'weight', 'gate', 'fusion']       // banned while trailing (re-weighting evidence already in the lists)
-const LEVER_CLASSES = ['training-data', 'model', 'forward-evidence', 'candidate-generation', 'rule', 'prior', 'fusion',
+const LEVER_CLASSES = ['training-data', 'model', 'independent-evidence', 'candidate-generation', 'rule', 'prior', 'fusion',
   'threshold', 'weight', 'gate', 'instrument', 'other']
 let BOARD_NOISE = 0                             // two board items; board reads smaller than this are not evidence (set from the inputs)
 function readCounts(r) {                        // bench and private reads always count; a board read counts only above the board's noise
@@ -227,19 +229,19 @@ function limiter(n) {                          // at most n data agents at a tim
 // ---- selftest: no agents, checks the pure functions --------------------------------------------------------------------
 if (MODE === 'selftest') {
   const fams = [
-    { name: 'documentation prior', leverClass: 'prior', status: 'open', blindSpot: 'offline truths are documented', reads: [{ arm: 'a', offline: 0.072, instrument: -0.009 }, { arm: 'b', offline: 0.02, instrument: -0.013 }] },
-    { name: 'simulated-seen training', leverClass: 'training-data', status: 'open', reads: [{ arm: 's1', offline: 0.03, instrument: 0.031 }] },
+    { name: 'source prior', leverClass: 'prior', status: 'open', blindSpot: 'offline answers are all well covered by the source', reads: [{ arm: 'a', offline: 0.072, instrument: -0.009 }, { arm: 'b', offline: 0.02, instrument: -0.013 }] },
+    { name: 'synthetic training', leverClass: 'training-data', status: 'open', reads: [{ arm: 's1', offline: 0.03, instrument: 0.031 }] },
     { name: 'dead', leverClass: 'rule', status: 'closed', closedBy: 'arithmetic', reads: [] },
   ]
-  const ctx = { families: fams, perClass: classFactors(fams), unknownFactor: 0.3, unit: 0.008, resolveUnits: 2, resolve: 0.016, banTuning: true, populations: [{ id: 'dev1' }] }
+  const ctx = { families: fams, perClass: classFactors(fams), unknownFactor: 0.3, unit: 0.01, resolveUnits: 2, resolve: 0.02, banTuning: true, populations: [{ id: 'dev1' }] }
   const mk = (o) => Object.assign({ family: 'NEW', leverClass: 'model', site: 'x', stepSize: 'capability', hardcodedRule: false, coverageClass: 'none', predictedInstrumentEffect: { low: 0.01, centre: 0.03, high: 0.05 }, requiredFrame: { populationId: 'dev1' }, firstTest: { minutes: 60, instrumentReads: 0 }, buildHours: 3 }, o)
-  const ctxGap = Object.assign({}, ctx, { coverageGap: { class: 'novel', share: 0.5 } })
+  const ctxGap = Object.assign({}, ctx, { coverageGap: { class: 'unseen', share: 0.4 } })
   const okRead = { n: 200, effectOnPopulation: { low: 0.01, centre: 0.03, high: 0.05 }, controlsPass: true, placeboAtChance: true, costObservable: true, stagesNotRun: [], predictedInstrumentEffect: { low: 0.02, centre: 0.04, high: 0.06 }, menuSize: 1 }
   const tests = {
     days: dayNumber('2026-01-04') - dayNumber('2026-01-01'),
-    docPriorNoCondition: gateOne(mk({ family: 'documentation prior', leverClass: 'prior' }), ctx).status,
-    docPriorWithCondition: gateOne(mk({ family: 'documentation prior', leverClass: 'prior', newCondition: 'frame keeps undocumented truths' }), ctx).status,
-    trainingData: gateOne(mk({ family: 'simulated-seen training', leverClass: 'training-data' }), ctx).status,
+    docPriorNoCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior' }), ctx).status,
+    docPriorWithCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior', newCondition: 'frame keeps unseen answers' }), ctx).status,
+    trainingData: gateOne(mk({ family: 'synthetic training', leverClass: 'training-data' }), ctx).status,
     closed: gateOne(mk({ family: 'dead', leverClass: 'rule' }), ctx).status,
     tuning: gateOne(mk({ leverClass: 'threshold' }), ctx).status,
     noFrame: gateOne(mk({ requiredFrame: { populationId: 'nope' } }), ctx).status,
@@ -248,20 +250,20 @@ if (MODE === 'selftest') {
     factors: ctx.perClass,
     enableReady: classifyEnable(okRead, { factor: 1 }, ctx).verdict,
     enableNoPlacebo: classifyEnable(Object.assign({}, okRead, { placeboAtChance: false, placebo: 'not run' }), { factor: 1 }, ctx).verdict,
-    enableNoCost: classifyEnable(Object.assign({}, okRead, { costObservable: false, costObservableWhy: 'truth entry withheld' }), { factor: 1 }, ctx).verdict,
-    enableStages: classifyEnable(Object.assign({}, okRead, { stagesNotRun: ['forward stage'] }), { factor: 1 }, ctx).verdict,
+    enableNoCost: classifyEnable(Object.assign({}, okRead, { costObservable: false, costObservableWhy: 'the losing cases are not in the frame' }), { factor: 1 }, ctx).verdict,
+    enableStages: classifyEnable(Object.assign({}, okRead, { stagesNotRun: ['downstream stage'] }), { factor: 1 }, ctx).verdict,
     enableSmall: classifyEnable(Object.assign({}, okRead, { effectOnPopulation: { low: 0.001, centre: 0.003, high: 0.005 }, predictedInstrumentEffect: { low: 0.001, centre: 0.003, high: 0.005 } }), { factor: 1 }, ctx).verdict,
     enableBlocked: classifyEnable({ n: 200, oracleInstrumentEffectHigh: 0.004 }, { factor: 1 }, ctx).verdict,
     enableMenu: classifyEnable(Object.assign({}, okRead, { menuSize: 4 }), { factor: 1 }, ctx).verdict,
     hardRuleNoReason: gateOne(mk({ hardcodedRule: true }), ctx).status,
-    hardRuleWithReason: gateOne(mk({ family: 'simulated-seen training', leverClass: 'training-data', hardcodedRule: true, whyNotLearned: 'a legal filter, not a ranking decision' }), ctx).status,
+    hardRuleWithReason: gateOne(mk({ family: 'synthetic training', leverClass: 'training-data', hardcodedRule: true, whyNotLearned: 'a legal filter, not a ranking decision' }), ctx).status,
     variant: gateOne(mk({ stepSize: 'variant' }), ctx).status,
-    coverageFirst: gateOne(mk({ coverageClass: 'novel', predictedInstrumentEffect: { low: 0.0, centre: 0.02, high: 0.05 } }), ctxGap).priority > gateOne(mk({ predictedInstrumentEffect: { low: 0.02, centre: 0.08, high: 0.1 } }), ctxGap).priority,
+    coverageFirst: gateOne(mk({ coverageClass: 'unseen', predictedInstrumentEffect: { low: 0.0, centre: 0.02, high: 0.05 } }), ctxGap).priority > gateOne(mk({ predictedInstrumentEffect: { low: 0.02, centre: 0.08, high: 0.1 } }), ctxGap).priority,
   }
   // board reads under the board's noise are not evidence; bench reads are
-  BOARD_NOISE = 0.016
-  tests.boardNoiseIgnored = familyStats(fams[0], 0.008).n
-  tests.benchReadCounts = familyStats({ reads: [{ arm: 'x', predicted: 0.01, instrument: 0.004, on: 'bench' }, { arm: 'y', predicted: 0.01, instrument: -0.004 }] }, 0.008).n
+  BOARD_NOISE = 0.02
+  tests.boardNoiseIgnored = familyStats(fams[0], 0.01).n
+  tests.benchReadCounts = familyStats({ reads: [{ arm: 'x', predicted: 0.01, instrument: 0.004, on: 'bench' }, { arm: 'y', predicted: 0.01, instrument: -0.004 }] }, 0.01).n
   BOARD_NOISE = 0
   const lim = limiter(2); let peak = 0; let cur = 0
   await Promise.all([1, 2, 3, 4, 5].map((i) => lim(async () => { cur++; peak = Math.max(peak, cur); await Promise.resolve(); cur--; return i })))
@@ -274,12 +276,12 @@ if (MODE === 'selftest') {
 
 // ---- inputs ----------------------------------------------------------------------------------------------------------
 const problem = str(A.problem)
-if (!problem) throw new Error('research-council-v12: args.problem is required')
+if (!problem && MODE !== 'outcomes') throw new Error('research-council-v12: args.problem is required')
 const currentBest = str(A.currentBest) || '(not stated)'
 const constraints = str(A.constraints) || '(none stated)'
 const dataAccess = str(A.dataAccess)
-const INSTR = A.instrument && typeof A.instrument === 'object' ? A.instrument : null
-if (!INSTR || !(num(INSTR.unit, 0) > 0)) throw new Error('research-council-v12: args.instrument with a positive unit is required (the smallest step of the deciding metric)')
+const INSTR = A.instrument && typeof A.instrument === 'object' ? A.instrument : {}
+if (MODE !== 'outcomes' && !(num(INSTR.unit, 0) > 0)) throw new Error('research-council-v12: args.instrument with a positive unit is required (the smallest step of the deciding metric)')
 const FAMILIES = arr(A.families).filter((f) => f && str(f.name))
 const POPS = arr(A.populations).filter((p) => p && str(p.id)).map((p) => Object.assign({}, p, { selectionReads: num(p.selectionReads, 0), sealedReadsBy: arr(p.sealedReadsBy).slice() }))
 const anatomy = str(A.anatomy) || '(no anatomy table given: the frame scouts must produce one)'
@@ -297,7 +299,7 @@ const BOARD_SMALL = str(INSTR.kind) === 'public-board' && num(INSTR.nItems, 0) <
 const BENCH_OK = !!BENCH && BENCH.leakageAudit === true && !!BENCH.placebo && BENCH.placebo.ran === true
 // the bench's paired resolution is the unit when the instrument is a small public board; the board only counts
 const UNIT = BOARD_SMALL && BENCH && num(BENCH.unit, 0) > 0 ? BENCH.unit : INSTR.unit
-BOARD_NOISE = 2 * num(INSTR.boardUnit, INSTR.unit)
+BOARD_NOISE = 2 * num(INSTR.boardUnit, num(INSTR.unit, 0))
 const REACHABLE = COVERAGE.filter((c) => c.reachable === true).reduce((a, c) => a + c.share, 0)
 const COVERAGE_GAP = COVERAGE.filter((c) => c.reachable !== true && c.share >= 0.10).sort((a, b) => b.share - a.share)[0] || null
 const RESOLVE = RESOLVE_UNITS * UNIT
@@ -358,7 +360,7 @@ if (A.allowStaleCensus !== true) {
   if (dToday - dCensus > 3) throw new Error('research-council-v12: the census is ' + (dToday - dCensus) + ' days old (limit 3). Refresh it first, or pass allowStaleCensus: true and say why in the problem statement.')
 }
 if (!POPS.some((p) => !p.sealed)) throw new Error('research-council-v12: no development population is registered. Register the populations (args.populations) before the council: a premise read on an unregistered population is how over-read populations happen.')
-if (!COVERAGE.length && A.allowNoCoverage !== true) throw new Error('research-council-v12: args.coverage is required: list the classes of answers the task defines, their share and whether the current system class can output the right answer at all. A council that does not know what the system cannot answer refines what it can (measured once: eleven councils refined a lookup pipeline for a target that was half answers absent from every lookup source).')
+if (!COVERAGE.length && A.allowNoCoverage !== true) throw new Error('research-council-v12: args.coverage is required: list the classes of answers the task defines, their share and whether the current system class can output the right answer at all. A council that does not know what the system cannot answer refines what it can (measured once: repeated councils refined a lookup pipeline for a target in which a large share of the answers lay outside every lookup source).')
 if (BOARD_SMALL && !BENCH_OK && A.allowNoBench !== true) throw new Error('research-council-v12: the instrument is a public board of ' + num(INSTR.nItems, 0) + ' items and no local bench with a leakage audit and a shuffled-input placebo is declared (args.bench). Build the bench first: a board this small agrees with the private set at chance for differences under two items. The product of this session is the bench, not a council.')
 if (COVERAGE.length) log('Coverage: the current system class can answer ' + (REACHABLE * 100).toFixed(0) + ' % of the target' + (COVERAGE_GAP ? '; GAP: class "' + COVERAGE_GAP.class + '" (' + (COVERAGE_GAP.share * 100).toFixed(0) + ' %) is unreachable and comes first' : '; no unreachable class of 10 % or more'))
 if (num(INSTR.readsLeft, 1) <= 0) log('The instrument has no reads left: this run can only produce offline decisions.')
@@ -375,7 +377,7 @@ const FRAME_SCHEMA = {
       required: ['fact', 'number', 'population', 'howMeasured'] } },
     frames: { type: 'array', items: { type: 'object', properties: {
       family: { type: 'string' }, population: { type: 'string' },
-      costObservable: { type: 'boolean', description: 'true only if this population, as it is built, contains the cases where the family LOSES (for example the truth entry kept, undocumented truths present)' },
+      costObservable: { type: 'boolean', description: 'true only if this population, as it is built, contains the cases where the family LOSES (for example the truth entry kept, truths without a lookup entry present)' },
       how: { type: 'string' }, missing: { type: 'string', description: 'what would have to be built for the cost side to be visible, with its price in hours' } },
       required: ['family', 'population', 'costObservable', 'how', 'missing'] } },
     anatomyCorrections: { type: 'array', items: { type: 'string' } },
@@ -447,7 +449,7 @@ const CHARGES = [
     : 'THE CEILING. No class of 10 % or more is unreachable by the table. Audit it: walk the deployed pipeline stage by stage and ask of each whether the final answer could still be right after it; propose the rebuild of the stage that cuts off the most right answers.',
   'THE BOTTLENECK STAGE. Among the classes the system can answer, find where the right answer is present and not first (or present upstream and lost downstream), and propose the stage rebuilt at its best: another model class, a learned decision over all the evidence the upstream stages saw, a different direction of prediction. Not a rule on top, not a weight.',
   'THE SCALE LEVER. What would ten to a hundred times more training signal look like here (simulation, self-supervision on unlabelled data, a retrained generator of training data, distillation), what compute does it need, and what is the evidence that the current models are data-limited? Give the GPU plan. The record shows class "' + bestClass + '" has the best realised factor.',
-  'AN INDEPENDENT EVIDENCE FAMILY. Evidence of a different kind than the system holds (another physics, the inverse direction, a comparative model over candidates, a generator used as a judge), with the reason its errors should be independent of the existing ones and how that independence will be measured before it is built.',
+  'AN INDEPENDENT EVIDENCE FAMILY. Evidence of a different kind than the system holds (another kind of signal, the inverse direction of prediction, a generator used as a judge), with the reason its errors should be independent of the existing ones and how that independence will be measured before it is built.',
   'DELETION. Which hardcoded rules, gates, tiers, locks and shortcut features (popularity, source, membership) of the deployed system would a learned decision replace, what does each make unreachable, and which should simply be removed? Families blocked by blind spots, for reference: ' + (openConditions.join(' | ') || '(none recorded)') + '.',
 ]
 const generated = (await parallel(CHARGES.slice(0, N_GEN).map((charge, i) => () => agent(

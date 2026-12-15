@@ -1187,14 +1187,11 @@ lessons:
 | the same at two items or more | 19 of 23 |
 | slope of the hidden difference on the public difference, own arms | +0.27 |
 | share of the campaign's public climb that held on the hidden set | 42 % |
-| public-to-hidden loss of the campaign's line, against the winner's | about four times larger |
-| public-to-hidden loss of the most-copied public notebook stack, against the winner's | about seven times larger |
 | council survivors with a hidden-set gain | one family (replicated in three model banks) |
 | lever families closed on public reads that were positive on the hidden set | two (3 of 3 and 4 of 4 reads) |
-| hidden answers in the class the campaign's system could not produce at all | about half |
-| the winner's hidden-set gain from the capability that reaches that class | larger than the campaign's whole hidden-set climb |
+| hidden answers in the class the campaign's system could not produce at all | a large share |
 
-**166. The council cannot propose what the record does not contain.** *Why:* eleven councils of one campaign read
+**166. The council cannot propose what the record does not contain.** *Why:* repeated councils of one campaign read
 the pipeline's own anatomy and its public deltas; none proposed a generative stage for answers absent from every
 lookup source, which was the capability the top of the field shared. Every input the councils received described
 what the system already did. *Apply:* the coverage census (the classes of answers the task defines, their shares,
@@ -1202,14 +1199,15 @@ and whether the system can produce each at all) is an input the council refuses 
 (`research-council-v12.js`).
 
 **167. A calibration table is only as good as its instrument.** *Why:* the previous council version rated lever
-classes from public reads on a board of little more than a hundred items, and dropped candidates in families that
+classes from public reads on a small public board, and dropped candidates in families that
 turned out positive on the hidden set. *Apply:* realised factors come from bench or hidden-set reads; board reads
 under two items are ignored (v12).
 
-**168. Lessons that rest on public differences under two board items are withdrawn (bounds 132 to 165).**
-*Why:* at that size the public sign agreed with the hidden sign at chance. *Apply:* any lesson from 132 to 165
-that rests on such a difference stands only as far as other evidence carries it. Concretely, "rules, priors and
-fusions do not transfer" stands as "they do nothing"; "they harm" was an artefact of the instrument.
+**168. Lessons that rest on public differences under two board items are withdrawn (bounds 132 to 158).**
+*Why:* at that size the public sign agreed with the hidden sign at chance. *Apply:* any lesson from 132 to 158
+that rests on such a difference stands only as far as other evidence carries it. Concretely, a public-board
+finding that rules, priors or fusions harm stands only as "they do nothing"; the harm was an artefact of the
+instrument.
 
 **169. A ledger is not evidence.** *Why:* long lesson lists handed to agents carried board noise forward as fact.
 *Apply:* from here on a campaign adds one table of numbers and at most three lessons, each with the instrument and
