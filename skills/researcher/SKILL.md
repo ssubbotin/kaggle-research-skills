@@ -15,10 +15,9 @@ assumption excavation, symmetry arguments, representation change, analogy transp
 
 This section is the working procedure for a research campaign with a measurable target (a competition, a benchmark,
 an internal metric). It replaces a stack of dated amendments; the dated amendments behind these rules are not part
-of this repository. The lessons behind every rule are in `LEDGER.md`. Three campaigns stand behind it. In the last one
-a pipeline was refined for most of the campaign on a small public leaderboard and finished well below the middle
-of its field, while the winner used a system built in big steps and judged on a local bench. The rules
-below are what would have changed that outcome.
+of this repository. The lessons behind every rule are in `LEDGER.md`. Several campaigns stand behind it. In the last one
+a pipeline was refined for most of the campaign on a small public leaderboard, while the winning system was built
+in big steps and judged on a local bench. The rules below are what would have changed that outcome.
 
 ### Preconditions: do these before any council, and in this order
 
@@ -35,8 +34,8 @@ below are what would have changed that outcome.
    the probes of step 1. Keep development models (never saw the held-out groups) apart from production models
    (trained on everything). From then on the bench decides.
 3. **The scoreboard is a census instrument.** Count the items behind the public number. Under about a thousand
-   items, a difference of fewer than two items does not predict the hidden set (measured once: sign agreement 16
-   of 30 under one board item; a public gain was worth less than a third of itself on the hidden set). No arm is
+   items, a difference of fewer than two items does not predict the hidden set (measured once: sign agreement at
+   about chance under one board item; a public gain was worth less than a third of itself on the hidden set). No arm is
    kept, dropped or calibrated on such differences, and no lesson is written from them.
 4. **Research sweeps.** Literature of the last five years, public resources with their licences, the winners of
    earlier editions and of similar tasks. Read in the first week, re-read when the coverage census changes.
@@ -70,17 +69,18 @@ campaign's memory as arguments and decides by code.
 Workflow({ scriptPath: "<this skill's directory>/research-council-v12.js",
            args: { today, censusDate, problem, currentBest, constraints, dataAccess,
                    coverage: [{ class, share, shareSource, reachable, by }],
-                   bench: { name, howBuilt, unit, strata, leakageAudit, placebo: { ran, value, chance }, calibratedOnProbes },
+                   bench: { name, howBuilt, unit, strata, leakageAudit, placebo: { ran, value, chance, atChance }, calibratedOnProbes },
                    instrument: { name, kind: 'bench'|'public-board'|'private-like', nItems, unit, readsLeft, deadline },
                    families: [...], populations: [...], anatomy, lessons: [...],
                    generators: 5, enableTopK: 2, enableMinutes: 60, maxDataAgents: 2,
                    ledgerPath, populationsPath, familiesPath } })
-// after a decisive read:   args: { mode: 'outcomes', today, families, familiesPath, ledgerPath, outcomes: [{family, arm, predicted, offline, instrument, on}] }
+// after a decisive read:   args: { mode: 'outcomes', today, families, familiesPath, ledgerPath, instrument: { unit, boardUnit },
+//                                   outcomes: [{family, arm, predicted, offline, instrument, on}] }
 // after editing the script: args: { mode: 'selftest' }   (no agents; checks the gate and the verdict code)
 ```
 
 - It refuses to start without `coverage`, and on a public board of under a thousand items without a `bench` that
-  has a leakage audit and a placebo.
+  has a leakage audit and a placebo that ran and read chance.
 - **Registries the host keeps as files:** `families` (every lever family with its reads as forecast and realised
   effect, each tagged with the instrument it was read on; the realised factor multiplies new predictions; board
   reads under two items are ignored), `populations` (what each can and cannot show, how often it was read, sealed

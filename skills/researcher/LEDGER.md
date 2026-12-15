@@ -1174,7 +1174,7 @@ for the smallest creditable gain). *Apply:* measure or bound the prevalence befo
 passed code parity, which cleared it as a host for grafts with no label and no population needed. *Apply:*
 write the pass into the run record so that later councils start from it.
 
-### 166 to 169: after the third campaign
+### 166 to 169: after a later campaign
 
 Numbers 159 to 165 were council-run records specific to one campaign and are not carried into this distilled
 ledger. The lessons below come from the final, hidden-set reading of that campaign: a retrospective that paired
@@ -1187,13 +1187,13 @@ lessons:
 | the same at two items or more | 19 of 23 |
 | slope of the hidden difference on the public difference, own arms | +0.27 |
 | share of the campaign's public climb that held on the hidden set | 42 % |
-| council survivors with a hidden-set gain | one family (replicated in three model banks) |
+| council survivors with a hidden-set gain | one family (replicated three times) |
 | lever families closed on public reads that were positive on the hidden set | two (3 of 3 and 4 of 4 reads) |
 | hidden answers in the class the campaign's system could not produce at all | a large share |
 
 **166. The council cannot propose what the record does not contain.** *Why:* repeated councils of one campaign read
-the pipeline's own anatomy and its public deltas; none proposed a generative stage for answers absent from every
-lookup source, which was the capability the top of the field shared. Every input the councils received described
+the pipeline's own anatomy and its public deltas; none proposed a stage that produces answers the system's sources do
+not contain, which was the capability the top of the field shared. Every input the councils received described
 what the system already did. *Apply:* the coverage census (the classes of answers the task defines, their shares,
 and whether the system can produce each at all) is an input the council refuses to run without
 (`research-council-v12.js`).

@@ -30,10 +30,9 @@ fewer than two items does not predict the hidden set: do not decide arms on it.
 
 **Cost.** A day for A and C, a week for B.
 
-**What it prevented, and didn't.** A campaign spent most of its time on a lookup pipeline while a large share of
-the hidden answers lay outside every lookup source (the task statement said so), judged it on populations that
-always held the answer among the candidates, and took about half of its decisions on public differences under one
-item, which agreed with the hidden sign 16 times of 30. The winner ran all three tests in the first week.
+**What it prevented, and didn't.** A campaign refined a system that could not produce one of the classes of answers
+the task defines, judged it on populations that never contained that class, and took about half of its decisions on
+public differences under one board item, which agreed with the hidden sign at about chance.
 
 ---
 

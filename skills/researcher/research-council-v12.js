@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: 'A campaign needs its next experiments chosen and premise-tested, with the record of past outcomes (families, instrument, populations) deciding what is admitted. Replaces invention-council-workflow.js for campaigns that have a record.',
   phases: [
     { title: 'Frame', detail: 'scouts check the anatomy numbers and which registered populations can see the cost side of each open family' },
-    { title: 'Generate', detail: 'a few generators, each charged with one row of the anatomy table or one open family condition' },
+    { title: 'Generate', detail: 'a few generators with fixed charges: coverage gap, bottleneck stage, scale lever, independent evidence family, deletion of rules' },
     { title: 'Gate', detail: 'code: family record, calibrated effect in instrument units, resolution, pricing, duplicates' },
     { title: 'Enable', detail: 'premise read on an assigned development population, cost side and downstream stages declared' },
     { title: 'Confirm', detail: 'one frozen-rule read on a sealed population by an agent that did not write the rule' },
@@ -14,8 +14,8 @@ export const meta = {
 }
 
 // =====================================================================================================================
-// research-council-v12. v11 plus the lessons of a campaign that finished well below the middle of its field. What
-// v11 got wrong and v12 changes, in code:
+// research-council-v12. v11 plus the lessons of a campaign judged on a small public board. What v11 got wrong and
+// v12 changes, in code:
 //   A. COVERAGE: args.coverage lists the classes of answers the task defines, their share and whether the current
 //      system class can output the right answer at all. The run prints the ceiling, and while a class of 10 % or more
 //      is unreachable, candidates that open it are read first and refinements of reachable classes rank behind them.
@@ -30,9 +30,9 @@ export const meta = {
 //   F. PREMISE READS report the effect per class and a shuffled-input placebo; an effect whose placebo is not at
 //      chance is a shortcut and is filed premise-only.
 //   G. THE BRIEF ends with the compute plan (what trains next, GPU hours); the scribe writes numbers only.
-// The v11 header follows (still valid where not contradicted above).
+// The earlier version (v11) is not part of this repository; the notes on it below still hold where not contradicted above.
 //
-// research-council-v11. Why it exists: an audit of earlier council runs (about a hundred candidates, fifteen survivors,
+// v11. Why it existed: an audit of earlier council runs (about a hundred candidates, fifteen survivors,
 // one held on the real instrument) and a survey of published auto-research loops. Changes against
 // invention-council-workflow.js, each tied to a measured failure:
 //   1. A survivor is decided by CODE from declared fields (population, cost side observable, downstream stages not run,
@@ -60,7 +60,7 @@ export const meta = {
 // coverage      REQUIRED: [{ class, share (0..1, best estimate), shareSource, reachable: bool, by (which component
 //                 produces the right answer for this class, or what is missing) }]
 // bench         { name, howBuilt, unit (resolution of a paired difference on it), strata: [{ id, class, n }],
-//                 leakageAudit: bool, placebo: { ran: bool, value, chance }, calibratedOnProbes: bool, command }
+//                 leakageAudit: bool, placebo: { ran: bool, value, chance, atChance: bool }, calibratedOnProbes: bool, command }
 //                 REQUIRED when instrument.kind is 'public-board' and instrument.nItems < 1000
 // instrument    { name, kind: 'bench'|'public-board'|'private-like', nItems, unit, privateUnit, repeatability, retrainSD,
 //                 boardUnit (one item on the public board, if the unit above is the bench's), hoursPerRead, readsLeft,
@@ -78,7 +78,9 @@ export const meta = {
 // seeds         optional candidates carried over (same shape as a generated candidate)
 // knobs         generators 1..5 (3), enableTopK 0..4 (2), enableMinutes (60), confirm (true), maxDataAgents (2),
 //               resolveUnits (2: an effect must be expected to reach this many units to earn an instrument read),
-//               banTuning (true), ledgerPath, populationsPath, familiesPath, cheapModel
+//               banTuning (true), scouts 0..2 (2), unknownFactor (0.3: factor of a class without a record), ledgerPath,
+//               populationsPath, familiesPath, cheapModel; allowNoCoverage / allowNoBench / allowStaleCensus (false:
+//               each lifts one precondition and should be justified in the problem statement)
 // outcomes      (mode 'outcomes'; needs only today, families, outcomes and the optional paths)
 //               [{ family, arm, predicted, offline, instrument, on: 'bench'|'private'|'board', note }]
 // =====================================================================================================================
@@ -239,8 +241,8 @@ if (MODE === 'selftest') {
   const okRead = { n: 200, effectOnPopulation: { low: 0.01, centre: 0.03, high: 0.05 }, controlsPass: true, placeboAtChance: true, costObservable: true, stagesNotRun: [], predictedInstrumentEffect: { low: 0.02, centre: 0.04, high: 0.06 }, menuSize: 1 }
   const tests = {
     days: dayNumber('2026-01-04') - dayNumber('2026-01-01'),
-    docPriorNoCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior' }), ctx).status,
-    docPriorWithCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior', newCondition: 'frame keeps unseen answers' }), ctx).status,
+    priorNoCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior' }), ctx).status,
+    priorWithCondition: gateOne(mk({ family: 'source prior', leverClass: 'prior', newCondition: 'frame keeps unseen answers' }), ctx).status,
     trainingData: gateOne(mk({ family: 'synthetic training', leverClass: 'training-data' }), ctx).status,
     closed: gateOne(mk({ family: 'dead', leverClass: 'rule' }), ctx).status,
     tuning: gateOne(mk({ leverClass: 'threshold' }), ctx).status,
@@ -268,7 +270,7 @@ if (MODE === 'selftest') {
   const lim = limiter(2); let peak = 0; let cur = 0
   await Promise.all([1, 2, 3, 4, 5].map((i) => lim(async () => { cur++; peak = Math.max(peak, cur); await Promise.resolve(); cur--; return i })))
   tests.limiterPeak = peak
-  const expect = { days: 3, docPriorNoCondition: 'DROPPED', docPriorWithCondition: 'SUB_RESOLUTION', trainingData: 'ADMITTED', closed: 'DROPPED', tuning: 'DROPPED', noFrame: 'NO_FRAME', small: 'SUB_RESOLUTION', unpricedRanksLast: true, enableReady: 'TRANSFER_READY', enableNoCost: 'PREMISE_ONLY', enableStages: 'PREMISE_ONLY', enableSmall: 'SUB_RESOLUTION', enableBlocked: 'BLOCKED_BY_ARITHMETIC', enableMenu: 'PREMISE_ONLY', enableNoPlacebo: 'PREMISE_ONLY', hardRuleNoReason: 'DROPPED', hardRuleWithReason: 'ADMITTED', variant: 'HOST_CHORE', coverageFirst: true, boardNoiseIgnored: 0, benchReadCounts: 1 }
+  const expect = { days: 3, priorNoCondition: 'DROPPED', priorWithCondition: 'SUB_RESOLUTION', trainingData: 'ADMITTED', closed: 'DROPPED', tuning: 'DROPPED', noFrame: 'NO_FRAME', small: 'SUB_RESOLUTION', unpricedRanksLast: true, enableReady: 'TRANSFER_READY', enableNoCost: 'PREMISE_ONLY', enableStages: 'PREMISE_ONLY', enableSmall: 'SUB_RESOLUTION', enableBlocked: 'BLOCKED_BY_ARITHMETIC', enableMenu: 'PREMISE_ONLY', enableNoPlacebo: 'PREMISE_ONLY', hardRuleNoReason: 'DROPPED', hardRuleWithReason: 'ADMITTED', variant: 'HOST_CHORE', coverageFirst: true, boardNoiseIgnored: 0, benchReadCounts: 1 }
   const failed = Object.keys(expect).filter((k) => tests[k] !== expect[k])
   if (!(tests.limiterPeak <= 2)) failed.push('limiterPeak')
   return { selftest: failed.length ? 'FAILED' : 'OK', failed, tests }
@@ -296,7 +298,7 @@ const RESOLVE_UNITS = num(A.resolveUnits, 2)
 const COVERAGE = arr(A.coverage).filter((c) => c && str(c.class)).map((c) => Object.assign({}, c, { share: num(c.share, 0) }))
 const BENCH = A.bench && typeof A.bench === 'object' ? A.bench : null
 const BOARD_SMALL = str(INSTR.kind) === 'public-board' && num(INSTR.nItems, 0) < 1000
-const BENCH_OK = !!BENCH && BENCH.leakageAudit === true && !!BENCH.placebo && BENCH.placebo.ran === true
+const BENCH_OK = !!BENCH && BENCH.leakageAudit === true && !!BENCH.placebo && BENCH.placebo.ran === true && BENCH.placebo.atChance === true
 // the bench's paired resolution is the unit when the instrument is a small public board; the board only counts
 const UNIT = BOARD_SMALL && BENCH && num(BENCH.unit, 0) > 0 ? BENCH.unit : INSTR.unit
 BOARD_NOISE = 2 * num(INSTR.boardUnit, num(INSTR.unit, 0))
@@ -336,7 +338,8 @@ const RECORD = [
 // ---- mode 'outcomes': back-fill realised reads into the family record ---------------------------------------------------
 if (MODE === 'outcomes') {
   const outs = arr(A.outcomes).filter((o) => o && str(o.family) && typeof o.instrument === 'number')
-  if (!outs.length) throw new Error('research-council-v12: mode outcomes needs args.outcomes = [{family, arm, offline, instrument, note}]')
+  if (!outs.length) throw new Error('research-council-v12: mode outcomes needs args.outcomes = [{family, arm, predicted, offline, instrument, on, note}]')
+  if (!(BOARD_NOISE > 0)) log('No instrument unit was passed: board reads cannot be filtered by the board\'s noise in this back-fill. Pass instrument: { unit, boardUnit } to ignore board reads under two items.')
   const fams = FAMILIES.map((f) => Object.assign({}, f, { reads: arr(f.reads).slice() }))
   for (const o of outs) {
     let f = fams.find((x) => str(x.name).toLowerCase() === str(o.family).toLowerCase())
@@ -360,8 +363,8 @@ if (A.allowStaleCensus !== true) {
   if (dToday - dCensus > 3) throw new Error('research-council-v12: the census is ' + (dToday - dCensus) + ' days old (limit 3). Refresh it first, or pass allowStaleCensus: true and say why in the problem statement.')
 }
 if (!POPS.some((p) => !p.sealed)) throw new Error('research-council-v12: no development population is registered. Register the populations (args.populations) before the council: a premise read on an unregistered population is how over-read populations happen.')
-if (!COVERAGE.length && A.allowNoCoverage !== true) throw new Error('research-council-v12: args.coverage is required: list the classes of answers the task defines, their share and whether the current system class can output the right answer at all. A council that does not know what the system cannot answer refines what it can (measured once: repeated councils refined a lookup pipeline for a target in which a large share of the answers lay outside every lookup source).')
-if (BOARD_SMALL && !BENCH_OK && A.allowNoBench !== true) throw new Error('research-council-v12: the instrument is a public board of ' + num(INSTR.nItems, 0) + ' items and no local bench with a leakage audit and a shuffled-input placebo is declared (args.bench). Build the bench first: a board this small agrees with the private set at chance for differences under two items. The product of this session is the bench, not a council.')
+if (!COVERAGE.length && A.allowNoCoverage !== true) throw new Error('research-council-v12: args.coverage is required: list the classes of answers the task defines, their share and whether the current system class can output the right answer at all. A council that does not know what the system cannot answer refines what it can.')
+if (BOARD_SMALL && !BENCH_OK && A.allowNoBench !== true) throw new Error('research-council-v12: the instrument is a public board of ' + num(INSTR.nItems, 0) + ' items and no local bench with a leakage audit and a shuffled-input placebo that ran and read chance is declared (args.bench). Build the bench first: a board this small agrees with the private set at chance for differences under two items. The product of this session is the bench, not a council.')
 if (COVERAGE.length) log('Coverage: the current system class can answer ' + (REACHABLE * 100).toFixed(0) + ' % of the target' + (COVERAGE_GAP ? '; GAP: class "' + COVERAGE_GAP.class + '" (' + (COVERAGE_GAP.share * 100).toFixed(0) + ' %) is unreachable and comes first' : '; no unreachable class of 10 % or more'))
 if (num(INSTR.readsLeft, 1) <= 0) log('The instrument has no reads left: this run can only produce offline decisions.')
 const hasSealed = POPS.some((p) => p.sealed)

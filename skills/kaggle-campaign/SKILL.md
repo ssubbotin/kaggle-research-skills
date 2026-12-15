@@ -6,8 +6,8 @@ description: Use when running a Kaggle (or similar) modelling competition end to
 # Kaggle campaign: how to turn a strong finish into a top finish
 
 Derived from three full campaign postmortems and from the write-ups of winning teams; the campaign evidence itself
-is not part of this repository. The first campaign finished in the top few percent of its field, with offline scores
-that transferred to the private board as well as anyone's and a model class short of the winner's: **its
+is not part of this repository. The first campaign finished well, with offline scores that
+transferred to the private board as well as anyone's and a model class short of the winner's: **its
 verification apparatus was first class and its build throughput was not.** The third spent most of its time
 refining on a small public board: **it never asked whether its system class could answer the hidden test at
 all.** Everything below exists to keep building, judging and framing in the right proportion. Nothing here
@@ -27,10 +27,9 @@ everything else lands mid-field.
 > **Before the strongest model: can your system class produce the right answer for every class of the hidden
 > target, and does your judge contain those classes?**
 
-One campaign built a lookup pipeline for a test in which a large share of the answers lay outside every lookup
-source, and judged it on populations that always held the answer among the candidates. The winner built a
-generative stage, several independent evidence engines and a local bench trusted over the board. Three rules
-follow and they come before Phase 0:
+One campaign refined a system that could not produce a class of answers the task defines, and judged it on
+populations that always held the answer among the candidates. The winner had built for every class of answers and
+trusted a local bench over the board. Three rules follow and they come before Phase 0:
 
 1. **Coverage census (day 1).** List the classes of answers the host defines (read the task statement and rules for
    them) and, for each, whether our system class can output the right answer at all. A class we cannot reach is a
@@ -43,8 +42,8 @@ follow and they come before Phase 0:
    must read chance, and a paired-bootstrap adoption rule. Calibrate its mix against the probes of rule 1. From then
    on the bench decides.
 3. **The public board is a census instrument, never a judge of arms.** On a board of n items a difference under
-   two items is a coin toss on the private set (measured: 16 of 30 sign agreements under one item; a public gain was
-   worth less than a third of itself on the private set). No arm is kept, dropped or calibrated on it; no lever
+   two items is a coin toss on the private set (measured: sign agreement at about chance under one item; a public gain
+   was worth less than a third of itself on the private set). No arm is kept, dropped or calibrated on it; no lever
    class is rated from public reads. A public score assembled from many small public gains (most notebook stacks)
    is a selected number: read its mechanisms, discount its score, never treat it as the frontier.
 
@@ -156,8 +155,7 @@ differs in mechanism or in what the bench says is uncertain.
   (An earlier wording said "without a board submission"; on a small board that rule produced
   dozens of reads and decisions on noise.)
 - **The GPU has a queue from day one.** An idle GPU during a campaign is a defect to report the same
-  day. In one campaign the queue started on the second-to-last day; the leading teams had trained at
-  large scale on synthetic data by then.
+  day. In one campaign the queue started at the very end.
 - **Iterate in big steps.** Test an idea at its best, not at its cheapest shadow, and ask of every
   stage: could the final answer still be right after it? Stages that cap the answer (a filter, a tier,
   a gate, a shortlist) are audited for what they make unreachable before anything is tuned.
@@ -198,9 +196,9 @@ repository.
 **About the target and the labels**
 1. Read the host's class or case definitions as a build list: each class the host names needs a component that can
    answer it. A class dismissed after one weak build of it is the likeliest place a winner comes from.
-2. Census the label sources, not only the frames. When labels are weak (reports, proxies, pseudo-labels), write down
-   every possible provenance of the target and attack the assumed one; an independent provenance beats a better
-   copy of the same one.
+2. Census the label sources, not only the frames. When labels are weak (free-text records, proxies,
+   pseudo-labels), write down every possible provenance of the target and attack the assumed one; an independent
+   provenance beats a better copy of the same one.
 3. Let a capable reader look at the raw evidence. Before running any annotator or model over a summary, ask what
    raw evidence it could see with a bounded tool budget.
 4. Use train-only information as privileged signal (an auxiliary head, a teacher); it costs nothing at inference.
