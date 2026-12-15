@@ -15,10 +15,41 @@ delete-the-idea controls) govern *estimation* and caught none of them.
 
 ---
 
+## 0. Coverage and the judge, before anything else (added 2026-12)
+
+**Test A: coverage.** List the classes of answers the task defines and, for each, whether your system class can
+output the right answer at all. Sum the reachable shares: that is your ceiling. Estimate the shares with
+weight-free probes on the real instrument (one stage alone, one source alone, a prior alone).
+
+**Test B: the judge contains the classes.** Your local evaluation must hold every class of test A, built by
+deletion (evidence removed; answer removed from training; answer removed from every lookup source by the metric's
+identity key), with a shuffled-input placebo that reads chance.
+
+**Test C: the small board.** Count the items behind the public number. Under about 1,000 items, a difference of
+fewer than two items does not predict the hidden set: do not decide arms on it.
+
+**Cost.** A day for A and C, a week for B.
+
+**What it prevented, and didn't.** A campaign built a lookup pipeline for six weeks where half of the hidden answers
+were in no lookup source (the host's data page said so), judged it on populations that always held the answer among
+the candidates, and took 36 of 76 decisions on public differences under one item, which agreed with the hidden sign
+16 times of 30. It finished in the bottom third of its field. The winner ran all three tests in the first week and
+came from the middle of the public board.
+
+---
+
 ## 1. Measure your instrument's repeatability before you use it
 
 **Test.** Submit / evaluate the *identical* artifact twice and record the spread. That spread is your
 resolution limit; any difference smaller than it is a coin flip.
+
+**Second half of the test (added 2026-12).** Identical artifacts repeating exactly says nothing about the
+thing you are about to change. Measure the scatter of *that*: retrain the same recipe with three seeds, or redraw
+the population, and read the spread on the instrument. A campaign found its board deterministic for identical
+code, read differences between retrained models as verdicts for two weeks, and then measured a seed band more than
+twice the size of the gains it had been adopting. Refuse any comparison of trained models inside that band;
+compare banks or matched seeds, and pair every change with a control arm that changes the same site without the
+idea.
 
 **Cost.** One evaluation.
 

@@ -32,7 +32,7 @@ how to apply it.
 "ledger L11"), so they are never renumbered. Twelve numbers have a twin with the suffix `b` (10, 11, 12, 15,
 16, 30, 31, 32, 101, 102, 103, 119): two distinct lessons share the number, and the one that other files and
 later lessons cite keeps the bare form. Two lessons without a number are listed at the end as U1 and U2. New
-lessons continue from 159.
+lessons continue from 170; numbers 159 to 165 are not part of this distilled ledger.
 
 **Thematic index.** The lessons are in numeric order, which is roughly the order in which they were learned.
 The subheadings below only mark ranges; use this index to read by theme.
@@ -42,15 +42,15 @@ The subheadings below only mark ranges; use this index to read by theme.
 | Premises and first tests | 1, 3, 5, 7, 8, 9, 32, 85, 86, 98, 119b, 120, 131, 137, 143 |
 | Replication and the frontier | 10, 10b, 11, 11b, 12b, 14, 15, 16, 16b, 18, 19, 34, 122, 128, 148, 151, 152, 153, 154, 155, 158 |
 | Repair and enablement: making an idea work | 12, 27, 30, 31, 36, 82, 83, 88, 96, 106, 123 |
-| Ceilings, oracles and stopping rules | 20, 21, 23, 26, 32b, 49, 76, 77, 78, 80, 84, 87, 93, 95, 107, 127, 130, 149, U2 |
+| Ceilings, oracles and stopping rules | 20, 21, 23, 26, 32b, 49, 76, 77, 78, 80, 84, 87, 93, 95, 107, 127, 130, 149, 166, U2 |
 | Controls, nulls and the inference drawn from a measurement | 2, 30b, 41, 42, 43, 44, 47, 48, 50, 51, 52, 53, 66, 74, 79, 115, 156 |
-| Selection, verification budget and noise | 24, 25, 54, 56, 58, 59, 67, 73, 104, 112, 145, 150 |
+| Selection, verification budget and noise | 24, 25, 54, 56, 58, 59, 67, 73, 104, 112, 145, 150, 167, 168 |
 | Rulers, frames and transfer to deployment | 13, 55, 94, 101b, 102b, 108, 109, 113, 114, 118, 125, 132, 135, 136, 138, 141, 146, 147 |
 | Forecasts and ranking | 4, 6, 39, 81, 89, 90, 92, 97, 99, 100, 101, 102, 103 |
 | Describing the object, the pipeline and the instrument | 28, 29, 37, 38, 60, 61, 62, 63, 64, 65, 68, 71, 72, 75 |
 | Pipeline constants, composition and architecture | 15b, 31b, 33, 40, 45, 46, 57, 91, 111, 117, 119, 124, 126, 139, 140, 142, 157, U1 |
 | Candidate pools and diversity | 17, 22, 144 |
-| Running the workflow: plumbing, records, resources | 35, 69, 70, 103b, 105, 110, 116, 121, 129, 133, 134 |
+| Running the workflow: plumbing, records, resources | 35, 69, 70, 103b, 105, 110, 116, 121, 129, 133, 134, 169 |
 
 ### 1 to 29: premises, replication, verdicts
 
@@ -1174,6 +1174,47 @@ for the smallest creditable gain). *Apply:* measure or bound the prevalence befo
 passed code parity, which cleared it as a host for grafts with no label and no population needed. *Apply:*
 write the pass into the run record so that later councils start from it.
 
+### 166 to 169: after the third campaign
+
+Numbers 159 to 165 were council-run records specific to one campaign and are not carried into this distilled
+ledger. The lessons below come from the final, hidden-set reading of that campaign: a retrospective that paired
+every public read of its experiments with the hidden-set read of the same submission. The numbers that carry the
+lessons:
+
+| what | number |
+|---|---|
+| sign agreement public / hidden, public difference under one board item | 16 of 30 |
+| the same at two items or more | 19 of 23 |
+| slope of the hidden difference on the public difference, own arms | +0.27 |
+| share of the campaign's public climb that held on the hidden set | 42 % |
+| public-to-hidden loss of the campaign's line, against the winner's | about four times larger |
+| public-to-hidden loss of the most-copied public notebook stack, against the winner's | about seven times larger |
+| council survivors with a hidden-set gain | one family (replicated in three model banks) |
+| lever families closed on public reads that were positive on the hidden set | two (3 of 3 and 4 of 4 reads) |
+| hidden answers in the class the campaign's system could not produce at all | about half |
+| the winner's hidden-set gain from the capability that reaches that class | larger than the campaign's whole hidden-set climb |
+
+**166. The council cannot propose what the record does not contain.** *Why:* eleven councils of one campaign read
+the pipeline's own anatomy and its public deltas; none proposed a generative stage for answers absent from every
+lookup source, which was the capability the top of the field shared. Every input the councils received described
+what the system already did. *Apply:* the coverage census (the classes of answers the task defines, their shares,
+and whether the system can produce each at all) is an input the council refuses to run without
+(`research-council-v12.js`).
+
+**167. A calibration table is only as good as its instrument.** *Why:* the previous council version rated lever
+classes from public reads on a board of little more than a hundred items, and dropped candidates in families that
+turned out positive on the hidden set. *Apply:* realised factors come from bench or hidden-set reads; board reads
+under two items are ignored (v12).
+
+**168. Lessons that rest on public differences under two board items are withdrawn (bounds 132 to 165).**
+*Why:* at that size the public sign agreed with the hidden sign at chance. *Apply:* any lesson from 132 to 165
+that rests on such a difference stands only as far as other evidence carries it. Concretely, "rules, priors and
+fusions do not transfer" stands as "they do nothing"; "they harm" was an artefact of the instrument.
+
+**169. A ledger is not evidence.** *Why:* long lesson lists handed to agents carried board noise forward as fact.
+*Apply:* from here on a campaign adds one table of numbers and at most three lessons, each with the instrument and
+the n it was measured on. Agents are not handed the ledger's prose.
+
 ### Lessons recorded without a number
 
 **U1. An auxiliary-task gain reported by a source belongs to that source's exact target semantics and
@@ -1380,7 +1421,7 @@ second; a run by hand uses whichever fits):
 
 ### Meta-lessons (cumulative, appended)
 
-159. <ONE TRANSFERABLE, DOMAIN-FREE LESSON.> <why: the mechanism> <how to apply it>
+170. <ONE TRANSFERABLE, DOMAIN-FREE LESSON.> <why: the mechanism> <how to apply it>
 ```
 
 ```markdown
@@ -1397,10 +1438,10 @@ Frame: <incumbent, screen population, control, bar>. Tested: <arms run>, survivo
 
 ### Meta-lesson (cumulative, appended)
 
-160. RULE: <one distilled rule, with its evidence base stated (n arms, one campaign = a working rule)>
+171. RULE: <one distilled rule, with its evidence base stated (n arms, one campaign = a working rule)>
 ```
 
-Number new lessons from 159 upward and never reuse a number. A lesson that repeats an existing one is
+Number new lessons from 170 upward and never reuse a number. A lesson that repeats an existing one is
 written as "STRENGTHENS LESSON N" with the new evidence. Records are append-only.
 
 Lessons from your own ledger are welcome in this file: see `CONTRIBUTING.md` at the repository root.

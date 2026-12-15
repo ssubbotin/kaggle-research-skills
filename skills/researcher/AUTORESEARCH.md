@@ -105,7 +105,7 @@ card and the Immerse phase ranks anomalies.
 This is the combined agent.
 
 1. Write the intake note, then a new run-owned `program.md`. An exhausted batch is not extended. The mechanism queue may be filled by the Rank phase; do not invent that queue before intake and the scouts measure.
-2. Compute the frontier gate (SKILL.md, rule 1 of the two-track section) and launch the invention-council workflow: two-track mode when the gate trips, otherwise audit mode unless SKILL.md's frame-gap test calls for architecture mode. Put the program path in `resources`. `dataAccess` names the designated compute host, how to reach it, and its resource caps; heavy work never runs anywhere else.
+2. Compute the frontier gate (the `frontier` argument under the invention council in SKILL.md) and launch the invention-council workflow: two-track mode when the gate trips, otherwise audit mode (`assemble: 0`), and architecture mode (`assemble: 1`) only when the frame gap exceeds the largest lever an audit can name. Put the program path in `resources`. `dataAccess` names the designated compute host, how to reach it, and its resource caps; heavy work never runs anywhere else.
 3. Scouts and generators measure and propose. They stay outside the trial budget: no bulk data caches, no archive extraction, no training.
 4. Each Enable worker is one trial under the transaction below. The prompt carries its trial index and an exclusive directory. Parallel workers do not share a results file, a checkout, or a GPU. The host merges the rows after the workflow returns.
 5. Stop at the brief. The host writes the backlog, the ledger line, and the query spend. A crashed Enable phase is SUSPENDED.

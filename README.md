@@ -12,13 +12,16 @@ caught it. The campaign details are removed; the method and its lessons remain.
 
 | Skill | What it does |
 |---|---|
-| [`researcher`](skills/researcher/SKILL.md) | Systematic invention for math, ML and science. A loop built on TRIZ (ideal final result, contradictions, resources), a creation engine for originating a method class, an armory of operators, and two orchestrated workflows: the **invention council** (search outside, describe the system, measure, replicate external methods, attack your own closure claims, generate candidates, measure each selected premise and try to make it work, synthesise) and the **research loop** (gauge the frontier, name the binding gap, run pre-registered trained arms, judge). |
+| [`researcher`](skills/researcher/SKILL.md) | Systematic invention for math, ML and science. A loop built on TRIZ (ideal final result, contradictions, resources), a creation engine for originating a method class, an armory of operators, a working method (a coverage census and a local bench as the judge before any council, big steps over variants), and three orchestrated workflows: the **research council v12** (it refuses to run without the coverage census and, on a small public board, without a bench; a coded gate and a coded survivor rule decide what is read and kept), the **invention council** for a first contact with a problem (search outside, describe the system, measure, replicate external methods, attack your own closure claims, generate candidates, measure each selected premise and try to make it work, synthesise) and the **research loop** (gauge the frontier, name the binding gap, run pre-registered trained arms, judge). |
 | [`llm-council`](skills/llm-council/SKILL.md) | Cross-model deliberation for contested questions: independent answers, anonymised peer review, a chairman's synthesis. Based on Andrej Karpathy's llm-council. |
 | [`kaggle-campaign`](skills/kaggle-campaign/SKILL.md) | How to run a modelling competition end to end: phase order, frontier gauge, validated rulers, build-versus-verify budget, final selection. |
 | [`kaggle-code-submission`](skills/kaggle-code-submission/SKILL.md) | The traps of notebook-only code competitions: kernel ids, packaging weights, hidden reruns, silent fallbacks. |
 
 ### The ideas that carry the method
 
+- **Coverage and the judge come first.** Before any council: can your system produce the right answer for every
+  class of the hidden target, and does a local bench built by deletion contain those classes? A small public board
+  counts things; it does not judge variants.
 - **Two tracks, the unknown first.** The target of research is the question nobody has answered. Replicating a
   known frontier is a means: a *frontier gate* decides when it is required (the gap to the best reproducible
   external result is larger than twice your largest realised lever), and it never switches the research off.
@@ -56,7 +59,7 @@ Ask for the skill by name or describe the situation its description names, for e
 use the researcher skill", "run an invention council on this", "get a council of models on this question", "plan
 this competition with kaggle-campaign".
 
-The two researcher workflows and the council workflow are scripts for the Claude Code Workflow tool. They start
+The three researcher workflows and the council workflow are scripts for the Claude Code Workflow tool. They start
 many subagents and can spend a large number of tokens, so run them deliberately. Each script documents its
 arguments at the top. You tell the workflow how agents reach your data and compute (and the resource caps and
 safety rules that apply there) through its arguments; nothing about any machine is built in.

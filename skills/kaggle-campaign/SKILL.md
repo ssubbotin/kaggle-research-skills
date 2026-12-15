@@ -5,11 +5,13 @@ description: Use when running a Kaggle (or similar) modelling competition end to
 
 # Kaggle campaign: how to turn a strong finish into a top finish
 
-Derived from campaign postmortems and from the write-ups of winning teams. The pattern the
-postmortems share: offline scores that transfer to the private board as well as anyone's,
-and a model class that is still well short of the winner's. The lesson is narrow and repeatable:
-**such a campaign's verification apparatus is first class and its build throughput is not.**
-Everything below exists to keep those two in the right proportion.
+Derived from three full campaign postmortems and from the write-ups of winning teams; the campaign evidence itself
+is not part of this repository. The first campaign finished in the top few percent of its field, with offline scores
+that transferred to the private board as well as anyone's and a model class short of the winner's: **its
+verification apparatus was first class and its build throughput was not.** The third finished in the bottom third
+of its field after six weeks of careful refinement on a small public board: **it never asked whether its system
+class could answer the hidden test at all.** Everything below exists to keep building, judging and framing in the
+right proportion. Nothing here depends on the domain.
 
 ## The one law
 
@@ -19,6 +21,33 @@ Everything below exists to keep those two in the right proportion.
 Blending, gating, dose tuning, leaderboard probes, risk gates and selection rules move you within a
 frame. They cannot move you to a better frame. If your frame is wrong, perfect execution of
 everything else lands mid-field.
+
+## The second law
+
+> **Before the strongest model: can your system class produce the right answer for every class of the hidden
+> target, and does your judge contain those classes?**
+
+One campaign built a lookup pipeline for a test in which half of the answers were absent from every lookup source,
+judged it on populations that always held the answer among the candidates, and decided on a public board of little
+more than a hundred items. The winner came from the middle of the public board with a generative stage, several
+independent evidence engines and a local bench they trusted over the board; the most-forked public notebook lost a
+third of its score on the hidden set. Three rules follow and they come before Phase 0:
+
+1. **Coverage census (day 1).** List the classes of answers the host defines (read the data page and rules for
+   them) and, for each, whether our system class can output the right answer at all. A class we cannot reach is a
+   hard ceiling, and any class above about 10 % that we cannot reach is the first build, ahead of every refinement
+   of what we can reach. Estimate the class mix in week 1 with weight-free board probes (one stage alone, one source
+   alone, a prior alone): the board counts things reliably even when it cannot rank arms.
+2. **Bench before pipeline (week 1).** Build the local evaluation that mimics the hidden test by deletion (remove
+   the query's evidence; remove the answer from training; remove the answer from every lookup source, by the
+   metric's own identity key), with a class-mix-weighted headline, a leakage audit, a shuffled-input placebo that
+   must read chance, and a paired-bootstrap adoption rule. Calibrate its mix against the probes of rule 1. From then
+   on the bench decides.
+3. **The public board is a census instrument, never a judge of arms.** On a board of n items a difference under
+   two items is a coin toss on the private set (measured: 16 of 30 sign agreements under one item; a public gain was
+   worth less than a third of itself on the private set). No arm is kept, dropped or calibrated on it; no lever
+   class is rated from public reads. A public score assembled from many small public gains (most notebook stacks)
+   is a selected number: read its mechanisms, discount its score, never treat it as the frontier.
 
 ## Phase order (do not reorder)
 
@@ -36,24 +65,11 @@ frames) every three days through the end: decisive public releases (blends of tw
 preprocessing pipeline, shared machine-generated label tables) tend to land in the last two
 weeks.
 
-**A reproducible public engine with a score history is a curriculum.** When one exists (code,
-weights, a published step-by-step score history), "pick one frame and build it yourself" becomes:
-extract its ladder (rung, component, score at that rung, one-sentence mechanism) and climb it with
-our own code and weights, one rung per build, the rung's own score as the gate. Our verified own
-parts that it lacks are added at the top rung; that is how we pass it.
-
-**Census the label SOURCES, not only the frames.** When the task's labels are weak (free-text
-records, proxies, pseudo-labels), write down every possible provenance of the target and attack the
-assumed one. A typical unwritten assumption is "the targets come from the provided records"; teams
-that finish above add a second provenance, a strong pretrained model reading the raw inputs blind,
-fuse it with the record-derived labels, and gain more from that than from any model change. An
-independent provenance beats a better copy of the same one.
-
 ### Phase 1 — Frontier gauge (maintained weekly, forever)
 Keep `FRONTIER.md`: every number any competitor states, as **(CV, public, private, frame,
 single-model or ensemble)**. Beside it, our own number in the same frame.
 
-Two rules read off this table:
+Three rules read off this table:
 
 - **The single-model rule.** Until our best *single* model is within ~0.5 metric units of the best
   publicly claimed *single* model, all blending, gating, dose tuning and LB probing is banned.
@@ -68,21 +84,13 @@ Two rules read off this table:
   the board was made of.
 - **No ceiling may be declared below the frontier.** A plateau at a number worse than a number
   someone else has publicly reported is a build gap. Ceiling arguments are only admissible at or
-  above the best known frame. The same holds for every end-point estimate and every "not reachable"
-  said to the user: never state a ceiling below a score someone has reproducibly reached. Name the
-  next rung of the external artefact and its gate instead. (This error recurs in two forms: a
-  "verification ceiling" declared at an error worse than a publicly reported one, and an end point
-  planned below a reproducible public score.)
-
-Two more items belong in the gauge from day one:
-
-- **Per-label error table in every gauge.** Macro metrics are won on the weak labels. A campaign
-  that first tabulates per-label error three days before the end has found its weak labels too late
-  to act on them.
-- **Measure the gap by region and by our own stage on the board early.** One swap probe (the
-  reference's output on one region of the test population, ours on the rest) and leave-one-out
-  probes of our own stages cost a few submission slots and replace weeks of guessing where the gap
-  lives.
+  above the best known frame.
+- **The frontier is a capability, measured on a clean judge.** Enter public-board numbers of shared
+  notebook stacks with an overfitting flag (how many submissions and small accepted steps stand behind
+  them). In one campaign the public "frontier" lost about a third of its score on the hidden set, and
+  five weeks went into climbing it. What the gauge must list beside each number is the capability it
+  stands for (generates unseen answers, number of independent evidence families, data scale, how it
+  was validated).
 
 ### Phase 2 — Build the frame properly
 The frame's own knobs usually outweigh the model:
@@ -111,30 +119,6 @@ campaign that records the same measurement and kills the family instead has thro
 A generator that fails is wounded, and the wound names the missing condition. Killing it on a
 downstream metric is the single most expensive move available.
 
-**When the labels are weak, the labels are the data lever.** Six rules, each taken from published
-solutions to weak-label competitions:
-
-1. **Ration the scarce truth set by effect size; never declare it unusable.** A small gold set
-   cannot rank model tweaks, whose effects sit far below its standard error, but it can gate label
-   construction, where effects are about ten times larger. Gate it: nested splits, a few
-   pre-registered candidates per round, a P(gain) threshold.
-2. **Let the scarce truth set train the labelling protocol, out of fold.** An agent that reads gold
-   cases, reflects and writes a labelling guide can roughly halve confident errors. Judge labels by
-   log loss and confident errors, never by a ranking metric alone.
-3. **Let a capable reader look at the raw evidence, agentically.** The main gain of a winning
-   solution can be a strong pretrained model used as a labeller: it sees the provided record, the
-   target definitions and the raw inputs through a bounded set of inspection tools, and returns
-   continuous probabilities. The same model family run over the provided records alone misses that
-   gain. Before running any reader, ask what raw evidence it could see.
-4. **Label the auxiliary structure you need (where in the raw input the evidence sits) with the
-   same reader, propagate it with a cheap model, and use it only as a training-time constraint with
-   an explicit "ignore" state** (positive / reliable negative / ignore).
-5. **Absorb a real confounder in training before deciding to correct the table.** When the
-   labelling habits of each data source are measured, closing them as "real prevalence" leaves a
-   lever unused: a training-only source x label bias term, dropped at test, is a measurable gain.
-6. **Use train-only side information as privileged information beyond labels**, e.g. an auxiliary
-   head that predicts an embedding of it; it costs nothing at inference.
-
 ### Phase 4 — Cheap variance reduction, in this order
 1. **Seeds × folds averaging.** N fold-seeds × K folds, average all N·K checkpoints. Repeatedly
    worth more than any clever combiner and it cannot overfit.
@@ -159,62 +143,30 @@ P(regression | resampled board draw), and final picks made on CV alone. Assume t
 a small draw and read nothing from it below its own resolution. When public and CV disagree,
 investigate once, then trust CV.
 
-**Trust OOF for within-family choices.** Within one model family the public board can rank variants
-at random while OOF reads predict the private order (observed: the variant OOF preferred was +0.004
-on private while the public board could not separate the variants).
-
-## Rulers: validate each one before it decides anything
-
-A ruler is any offline population or reference score used to accept or reject a change. An
-unvalidated ruler is the most expensive object in a campaign: a campaign can lean for weeks on
-several offline rulers that all fail validation against the board once the check is run.
-
-1. **Validate every ruler against the board early.** Collect 20-30 public scores and keep the
-   reference that tracks them; contamination audits are not enough.
-2. **Validate each offline population against board history before using it as a decision rule**:
-   replay every past build on it and require the known step directions. Do this in the first days:
-   a check that first runs in the second week has let unvalidated rulers decide for all that time.
-3. **Parity with the reference is a ruler that needs no labels.** The reference's weights inside our
-   code must reproduce the reference's stage output; then our weights go in and the difference is
-   the weights gap. When every labelled offline set is compromised (contaminated, wrong in
-   composition, or too widely seen), this is the only offline check that means anything.
-4. **A fast commit path for probes.** When the visible test is costly, guard a shortcut by the
-   visible file's hash so a probe's commit run takes minutes and the hidden rerun takes the full
-   path; make every probe fail loudly if its switch never acted. (Mechanics in the
-   `kaggle-code-submission` skill.)
-
-See also "Match the ruler to the lever" under the budget rules, and the region and stage probes
-under Phase 1.
-
-## Two tracks: absorb the public ladder, keep researching the unknown
-
-The failure this section prevents: our own pipeline stands well below a reproducible public engine
-while the time goes into audit councils, fusion and gate tuning on our own artefacts, and
-unvalidated rulers, with nothing replicated. The correction has two halves and both are mandatory.
-
-- **The frontier track.** Climb the public ladder as Phase 0 describes: one rung per build, the
-  rung's own score as the gate, parity with the reference before any board score.
-- **The unknown track. Absorbing the frontier is half of the work at most.** The other half stays on
-  what nobody has solved: where the reference itself scores near zero, what separates the leaders
-  from the public engine, the missing ruler. Gains realised while still far below a public engine
-  come from there (new evidence the public engine does not use), and such gains are what carries a
-  pipeline past the public score once it stands on the ladder.
-
-Replication is a means to the research and never switches it off.
-
-The procedure is the `researcher` skill's: the **frontier gate** (the gap to the best reproducible
-external score against the largest lever we have realised), the **two tracks** with the unknown
-first, and **parity before board**. Its `PREFLIGHT.md` holds the cheap checks to run before a build
-and its `LEDGER.md` the lessons; its workflows `invention-council-workflow.js` and
-`research-loop-workflow.js` apply the gate and run both tracks when it trips.
+**The second pick is chosen for disagreement.** Two near-identical picks waste one: in one competition every
+published team that kept two close variants, ours included, lost between three and seven percent of its realised
+private score to a run it had set aside. Pick one by the bench, and one that differs in mechanism or in what the
+bench says is uncertain.
 
 ## Budget rules
 
 - **≥ 3:1 training hours to verification hours** until the single-model gap closes. Invert only
   after Phase 5 begins.
-- **A week without a board submission while GPU time was available is a stop signal.** Re-run the
-  frontier gauge and the artefact census before anything else. Receipts, hashes and budgets earn
-  their cost only while they protect a shipping decision.
+- **A week without a new trained model or a bench-read build while GPU time was available is a stop
+  signal.** Re-run the coverage census, the frontier gauge and the artefact census before anything
+  else. Receipts, hashes and budgets earn their cost only while they protect a shipping decision.
+  (An earlier wording said "without a board submission"; on a small board that rule produced
+  dozens of reads and decisions on noise.)
+- **The GPU has a queue from day one.** An idle GPU during a campaign is a defect to report the same
+  day. In one campaign the queue started on the second-to-last day; the runner-up had trained on tens
+  of millions of simulated examples by then.
+- **Iterate in big steps.** Test an idea at its best, not at its cheapest shadow, and ask of every
+  stage: could the final answer still be right after it? Stages that cap the answer (a filter, a tier,
+  a gate, a shortlist) are audited for what they make unreachable before anything is tuned.
+- **Refuse hardcoded rules and shortcut features.** A gate, lock, tier or threshold is admitted only
+  where a learned decision cannot do the job, and popularity, source and membership features are kept
+  out of rankers or ablated explicitly: flexible rankers relearn them and they pay on a
+  public-like draw only.
 - **Match the ruler to the lever.** A ruler derived from the same source as the training targets
   cannot judge a change to those targets: a move toward the scoring truth reads as harm on it. Judge
   target changes on the truth-side set and on the board.
@@ -226,16 +178,6 @@ and its `LEDGER.md` the lessons; its workflows `invention-council-workflow.js` a
 - **Write code fast.** Winners state plainly that agents wrote most of their code. Implementation
   throughput is a competitive variable; treat a slow build as a defect in the campaign, not a fact
   of life.
-- **Point the agent workforce at the task's bottleneck.** When labels are the bottleneck, they can
-  be produced by one non-interactive CLI agent session per case (for example `codex exec --json` or
-  `claude -p --json-schema`): a workspace with the target definitions, the provided record, the raw
-  inputs with tools to inspect them, and an evidence-first answer schema. A campaign that uses
-  agents only for deliberation leaves its bottleneck untouched.
-- **Price the paid tool against the gap.** When the rules allow commercial APIs, estimate their cost
-  against the distance to the next prize line before defaulting to the free local option.
-- **For efficiency metrics compute the exchange rate between accuracy and runtime first** (how many
-  seconds one unit of the accuracy metric is worth) and spend on accuracy until the next unit costs
-  more runtime than it buys.
 
 ## Kill discipline
 
@@ -250,6 +192,48 @@ Before recording any family as closed:
    "X fails because <mechanism>, and the condition that would fix it is <Y>, which is
    unavailable/measured-not-to-help because <evidence>".
 
+## Rules learned from past campaigns
+
+Distilled from three postmortems in three different domains; the campaign evidence is not part of this
+repository.
+
+**About the target and the labels**
+1. Read the host's class or case definitions as a build list: each class the host names needs a component that can
+   answer it. A class dismissed after one weak build of it is the likeliest place a winner comes from.
+2. Census the label sources, not only the frames. When labels are weak (reports, proxies, pseudo-labels), write down
+   every possible provenance of the target and attack the assumed one; an independent provenance beats a better
+   copy of the same one.
+3. Let a capable reader look at the raw evidence. Before running any annotator or model over a summary, ask what
+   raw evidence it could see with a bounded tool budget.
+4. Use train-only information as privileged signal (an auxiliary head, a teacher); it costs nothing at inference.
+
+**About the judge**
+5. Per-class (per-label, per-stratum) error table in every gauge from day one. Macro metrics are won on the weak
+   classes.
+6. Ration a scarce truth set by effect size; never declare it unusable. It cannot rank tweaks, it can gate large
+   construction choices: nested splits, a few pre-registered candidates per round.
+7. Validate every ruler early, on an instrument large enough to rank; on a small board use probes that count.
+   Within one model family a small public board ranks variants at random while out-of-fold reads predict the hidden
+   order.
+8. Rigour on a broken instrument is not rigour: pre-registered rules and calibration tables computed from a noisy
+   board carry its noise forward as lessons.
+9. Absorb a real confounder in training before deciding to correct for it afterwards.
+
+**About building**
+10. Several independent evidence families beat variants of one; a second model on the same recipe adds nothing.
+11. Point the agent workforce at the task's bottleneck (labelling, data generation, the evaluation), not only at
+    deliberation.
+12. Price a paid tool against the distance to the next prize line before defaulting to the free local option.
+13. For efficiency metrics compute the exchange rate first and spend on accuracy until the next unit costs more
+    than it buys.
+14. Run the research sweeps (literature, resources and licences, earlier winners) in week 1.
+
+**About process**
+15. Numbers, not narratives: one line per finished experiment; agents answer questions from code and data.
+16. When the user questions a rule with a plain observation, re-derive the rule before defending it.
+17. A leader may come from the middle of the public board. Fear of the public gap pushes toward whatever is fitted
+    to it; winners have given up their best public score on principle and been right.
+
 ## Standing questions at every weekly review
 
 1. What is our best **single** model's CV, and what is the best publicly claimed single model's CV?
@@ -262,3 +246,9 @@ Before recording any family as closed:
 6. Which public weights, label tables or checkpoints appeared since the last review, and which of them
    have we not plugged in yet?
 7. When did we last submit, and which ruler judged each change this week?
+8. Which class of hidden answers can our system not produce at all, how large is it by the probes, and what is
+   being built for it this week?
+9. Which decisions this week were taken on the bench, and which on a public difference under two board items
+   (those are void)?
+10. How many GPU hours trained a model this week, and was the GPU idle on any day?
+11. Which stage of the pipeline is a hardcoded rule, and what does it make unreachable?
